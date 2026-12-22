@@ -128,3 +128,10 @@ SQL Error [23503]: ERROR: insert or update on table "instances" violates foreign
   Detail: Key (customer_ref)=(44) is not present in table "customers".
 ```
 The conclusion is, that 6 values are missing in customers.
+
+ ## Corrections
+
+ | Fault | Finding query | Count | Check result |
+ |---|---|---|---|
+ | Berlin was written two differnt ways | select count(*) as customer_cities from customers where lower(btrim(city)) in ('berlin') and city <> 'Berlin'; | 2 | 0 |
+
