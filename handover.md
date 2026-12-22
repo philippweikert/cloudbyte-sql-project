@@ -107,3 +107,24 @@ from usage_daily ud group by day order by day; and extended it, after I checked 
 ## portal_hits
 
 *Half B's table: the other side maps it.*
+
+
+## Relationships
+
+| relationship | rows with no match | the query that counted them |
+|---|---|---|
+| instances.customer_ref → customers.customer_id | 6 | select count(*) as counted_values from instances i left join customers c on c.customer_id = i.customer_ref where c.customer_id is null; |
+| invoices.customer_ref → customers.customer_id | 0 | select count(*) as counted_values from invoices i left join customers c on c.customer_id = i.customer_ref where c.customer_id is null; |
+| usage_daily.instance_id → instances.instance_id | 0 | select count(*) as counted_values from usage_daily ud left join instances i on ud.instance_id = i.instance_id where ud.usage_id is null; |
+| invoice_lines.invoice_id → invoices.invoice_id | 0 | select count(*) as counted_values from invoice_lines il left join invoices i on il.invoice_id = i.invoice_id where il.invoice_id is null; |
+
+As shown above, there are 6 rows which are not matching inbetween instances.customer_ref → customers.customer_id. After trying to assign a foreign key to customers with:
+```sql 
+alter table instances add constraint fk_customer_number foreign key (customer_ref) references customers (customer_id);
+```
+This output appears:
+```text
+SQL Error [23503]: ERROR: insert or update on table "instances" violates foreign key constraint "fk_customer_number"
+  Detail: Key (customer_ref)=(44) is not present in table "customers".
+```
+The conclusion is, that 6 values are missing in customers.
