@@ -14,3 +14,12 @@ update usage_daily ud set cost_eur = ud.hours * p.rate_eur_hour from instances i
 select ud.instance_id ,hours, cost_eur , count (*) from usage_daily ud where hours < 0 group by instance_id, hours, cost_eur order by instance_id ;
 --- Deleted them, with this query
 delete from usage_daily where cost_eur < 0;
+
+--- Investigated if there are Clients/Companies more than onve under customers
+select lower(btrim(company_name)) as companies, count(*) as rows from customers group by lower(btrim(company_name)) having count(*) > 1;
+--- Took a closer look and connected it to their ids, helped me to figure out, that ids 1 and 41 are asigned to the same company
+select customer_id as id, lower(btrim(company_name)) as companies from customers group by customer_id , lower(btrim(company_name)) order by company_name;
+--- Checked tables, in which Customer is refered 
+select 'customer' as table_name, count(*) as rows from customers where customer_id = 41 union all select 'invoices', count(*) from invoices where customer_ref = 41 union all select 'instances', count(*) from instances where customer_ref = 41;
+--- Ran these commands to change the ids and delet the entry from customers
+update invoices set customer_ref = 1 where customer_ref = 41; update instances set customer_ref = 1 where customer_ref = 41; delete from customers where customer_id = 41;
