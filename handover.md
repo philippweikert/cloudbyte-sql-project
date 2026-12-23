@@ -137,3 +137,4 @@ The conclusion is, that 6 values are missing in customers.
 | Null Values in usage_daily.cost.eur | select * from instances i join pricing p on i.instance_type  = p.instance_type join usage_daily ud on i.instance_id = ud.instance_id where ud.cost_eur is null; | 2991 | 0 | 
 | There have been negative values in usage_daily | select ud.instance_id ,hours, cost_eur , count (*) from usage_daily ud where hours < 0 group by instance_id, hours, cost_eur order by instance_id; | 12 | 0 |
 | Acme GmbH was listed twice as customer, (email: anke@acmegmbh.example)| select customer_id as id, lower(btrim(company_name)) as companies from customers group by customer_id , lower(btrim(company_name)) order by company_name; | 2 | 1 | 
+| Doubled usage_daily.usage_id | select instance_id, day, count(\*) as rows from usage_daily ud  group by instance_id, day having count(*) > 1; | 186 | 0 |

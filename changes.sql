@@ -23,3 +23,12 @@ select customer_id as id, lower(btrim(company_name)) as companies from customers
 select 'customer' as table_name, count(*) as rows from customers where customer_id = 41 union all select 'invoices', count(*) from invoices where customer_ref = 41 union all select 'instances', count(*) from instances where customer_ref = 41;
 --- Ran these commands to change the ids and delet the entry from customers
 update invoices set customer_ref = 1 where customer_ref = 41; update instances set customer_ref = 1 where customer_ref = 41; delete from customers where customer_id = 41;
+
+-- Investigated, that there are duplicates of usage_daily.usage_id with the same usage_daily_day
+select instance_id, day, count(*) as rows from usage_daily ud  group by instance_id, day having count(*) > 1;
+--- Used an example, to proof the point
+select instance_id, day, usage_id from usage_daily ud where day = '2024-10-15' and ud.instance_id = 1001;
+--- Looked for the higher usage_id
+select max(usage_id) from usage_daily ud group by ud.instance_id, day having count(*) >1;
+--- Deleted the higher usage_daily.usage_id with this query 
+delete from usage_daily where usage_id in (select max(usage_id) from usage_daily ud group by ud.instance_id, day having count(*) >1);
