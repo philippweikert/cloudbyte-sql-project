@@ -134,4 +134,4 @@ The conclusion is, that 6 values are missing in customers.
 | Fault | Finding query | Count | Check result |
 |---|---|---|---|
 | Berlin was written two differnt ways | select count(*) as customer_cities from customers where lower(btrim(city)) in ('berlin') and city <> 'Berlin'; | 2 | 0 |
-
+| Null Values in usage_daily.cost.eur | select * from instances i join pricing p on i.instance_type  = p.instance_type join usage_daily ud on i.instance_id = ud.instance_id where ud.cost_eur is null; | 2991 | 0 | 
